@@ -32,28 +32,28 @@ const MY_PRIVATE_KEY = `在这里粘贴你的私钥内容`;
 
 ## 3. 常用修改
 
-1. 改默认名字
+# 1. 改默认名字
 找到：
 ```html
 <input type="text" id="userName" value="主持人">
 ```
 改 value 即可。
 
-2. 改默认有效时长
+# 2. 改默认有效时长
 找到：
 ```html
 <input type="number" id="durationInput" value="24" min="0.1" step="0.1">
 ```
 改 value="24"，单位是小时，支持小数。
 
-3. 改参会者默认静音
+# 3. 改参会者默认静音
 默认已勾选“参会者默认静音闭视频”。如果不想要，取消勾选，或把：
 ```html
 <input type="checkbox" id="optMute" checked>
 ```
 中的 checked 删掉。
 
-4. 离线使用
+# 4. 离线使用
 下载这两个文件和index.html放在同一目录（1️⃣jsrsasign-all-min.js2️⃣qrcode.min.js），然后勾选页面里的 强制使用本地库 (断网可用)。
 
 ## 4. 注意事项
