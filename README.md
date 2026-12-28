@@ -12,7 +12,7 @@ const MY_KID = "在这里粘贴你的KeyID";
 const MY_PRIVATE_KEY = `在这里粘贴你的私钥内容`;
 ```
 
-替换为你在 JaaS的后台「API keys」里的信息（https://jaas.8x8.vc）：
+替换为你在 JaaS的后台「API keys」里的信息https://jaas.8x8.vc
 
 · MY_APP_ID：填写成以 vpaas-magic-cookie- 开头的 AppID（举例：vpaas-magic-cookie-2dd95ef9d6cb4574afe2f23288888888）
 
