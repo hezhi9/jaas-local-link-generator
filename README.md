@@ -4,7 +4,7 @@
 
 ## 1. 修改代码配置
 
-用文本编辑器打开 `index.html`（Mac 的文本编辑需先按 `Shift + Command + T` 切换为纯文本），拉到页面底部 `<script>` 区域，找到：
+用文本编辑器打开 `index.html`（Mac 的文本编辑需先按 `Shift + Command + T` 切换为纯文本），拉到页面的 `<script>` 区域，找到：
 
 ```javascript
 const MY_APP_ID = "在这里粘贴你的AppID";
@@ -12,7 +12,7 @@ const MY_KID = "在这里粘贴你的KeyID";
 const MY_PRIVATE_KEY = `在这里粘贴你的私钥内容`;
 ```
 
-替换为你在 JaaS（https://jaas.8x8.vc）的后台「API keys」里的信息：
+替换为你在 JaaS的后台「API keys」里的信息（https://jaas.8x8.vc）：
 
 · MY_APP_ID：填写成以 vpaas-magic-cookie- 开头的 AppID（举例：vpaas-magic-cookie-2dd95ef9d6cb4574afe2f23288888888）
 
