@@ -34,48 +34,39 @@ const MY_PRIVATE_KEY = `在这里粘贴你的私钥内容`;
 
 ## 3. 常用修改
 
-改默认名字
-
+1. 改默认名字
 找到：
-
 ```html
 <input type="text" id="userName" value="主持人">
 ```
-
 改 value 即可。
 
-改默认有效时长
-
+2. 改默认有效时长
 找到：
-
 ```html
 <input type="number" id="durationInput" value="24" min="0.1" step="0.1">
 ```
-
 改 value="24"，单位是小时，支持小数。
 
-改参会者默认静音
-
+3. 改参会者默认静音
 默认已勾选“参会者默认静音闭视频”。如果不想要，取消勾选，或把：
-
 ```html
 <input type="checkbox" id="optMute" checked>
 ```
-
 中的 checked 删掉。
 
-离线使用
-
+4. 离线使用
 下载以下两个文件并和 index.html 放同一目录：
-
 · jsrsasign-all-min.js
 · qrcode.min.js
-
 然后勾选页面里的 强制使用本地库 (断网可用)。
 
 ## 4. 注意事项
 
 · 私钥不要公开：不要把填好真实私钥的 HTML 上传到公开仓库或网站
+
 · 主持人先进会：参会者短链接没有 JWT，需主持人先进房开门
+
 · 不稳定选项：页面中带红字提示的选项在部分客户端可能不生效
+
 · 有效期：JWT 过期后，主持人需重新生成链接；参会者短链接本身不过期
