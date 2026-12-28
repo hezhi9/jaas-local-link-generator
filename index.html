@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议链接终极生成器</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #eef2f5; padding: 20px; margin: 0; }
+        .container { max-width: 650px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        h2 { color: #333; text-align: center; margin-top: 0; margin-bottom: 5px;}
+        .security-warn { text-align: center; color: #d9534f; font-size: 12px; margin-bottom: 25px; background: #fdf2f2; padding: 8px; border-radius: 6px; border: 1px solid #f5c6cb;}
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #555; font-size: 14px; }
+        input[type="text"], input[type="number"] { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; transition: border-color 0.3s; }
+        input[type="text"]:focus, input[type="number"]:focus { border-color: #0056b3; outline: none; }
+        
+        .input-with-btn { display: flex; gap: 10px; }
+        .input-with-btn input { flex: 1; }
+        .random-btn { padding: 0 15px; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; transition: 0.2s;}
+        .random-btn:active { background: #5a6268; transform: scale(0.96); }
+
+        .options-group { display: flex; flex-direction: column; gap: 12px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e1e4e8; margin-bottom: 20px; }
+        .options-row { display: flex; flex-wrap: wrap; gap: 15px 20px; }
+        .checkbox-label { display: flex; align-items: flex-start; font-weight: normal; cursor: pointer; margin: 0; font-size: 14px; color: #333; line-height: 1.4; }
+        .checkbox-label input[type="checkbox"] { width: 18px; height: 18px; margin-right: 6px; cursor: pointer; margin-top: 2px;}
+        
+        /* 不稳定标注样式 */
+        .unstable-tip { display: block; font-size: 11px; color: #d9534f; margin-top: 2px; }
+        
+        .local-tip { font-size: 12px; color: #e67e22; margin-top: 5px; display: block; line-height: 1.4;}
+
+        button.gen-btn { width: 100%; padding: 16px; background: #0056b3; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,86,179,0.3);}
+        button.gen-btn:hover { background: #004494; }
+        button.gen-btn:active { transform: scale(0.98); }
+        button.gen-btn:disabled { background: #ccc; cursor: not-allowed; }
+        
+        .result-box { margin-top: 25px; display: none; border-top: 2px dashed #eee; padding-top: 25px; }
+        .link-item { margin-bottom: 20px; background: #fafbfc; padding: 15px; border-radius: 8px; border: 1px solid #e1e4e8; }
+        .link-item.host { border-left: 5px solid #28a745; }
+        .link-item.guest { border-left: 5px solid #007bff; }
+        .link-title { font-weight: bold; font-size: 15px; margin-bottom: 5px; }
+        .link-tip { font-size: 12px; color: #6a737d; margin-bottom: 10px; display: block; }
+        
+        textarea { width: 100%; height: 60px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; box-sizing: border-box; font-family: monospace; font-size: 12px; resize: none; margin-bottom: 10px; }
+        
+        button.copy-btn { width: 100%; padding: 10px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; color: white; font-weight: bold; transition: 0.2s; }
+        .btn-copy-host { background: #28a745; }
+        .btn-copy-guest { background: #007bff; }
+        button.copy-btn:active { transform: scale(0.98); }
+
+        #qrcode-container { display: flex; justify-content: center; margin-top: 10px; padding: 10px; background: white; border-radius: 8px; border: 1px solid #eee;}
+        
+        .history-box { margin-top: 30px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e1e4e8;}
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .history-title { font-size: 14px; font-weight: bold; color: #555; }
+        .clear-btn { background: #dc3545; color: white; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 12px; transition: 0.2s;}
+        .clear-btn:hover { background: #c82333; }
+        
+        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #ccc; font-size: 13px; }
+        .history-item:last-child { border-bottom: none; }
+        .history-item button.load-btn { background: #007bff; color: white; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 12px;}
+
+        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 30px; padding: 12px; position: fixed; z-index: 1000; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; opacity: 0; transition: opacity 0.3s, bottom 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.15);}
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+        #toast.success { background-color: #28a745; }
+        #toast.error { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🎫 会议链接终极生成器</h2>
+        <div class="security-warn">🔒 本工具纯本地运行，私钥绝不上传。请勿将此 HTML 文件发给他人！</div>
+        
+        <div class="form-group">
+            <label>房间名称 (防猜随机码)</label>
+            <div class="input-with-btn">
+                <input type="text" id="roomName" placeholder="自动生成或手动输入">
+                <button class="random-btn" onclick="generateRandomRoom()">🎲 随机</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>你的名字 (显示在会议里)</label>
+            <input type="text" id="userName" value="主持人" placeholder="例如：张三">
+        </div>
+        <div class="form-group">
+            <label>门票有效时长 (小时)</label>
+            <input type="number" id="durationInput" value="24" min="0.1" step="0.1" placeholder="例如：24">
+        </div>
+        
+        <div class="options-group">
+            <div class="options-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optMute" checked>
+                    <div>参会者默认静音</div>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optQRCode" checked>
+                    <div>生成参会二维码</div>
+                </label>
+            </div>
+            
+            <div class="options-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optDisableRemoteMute">
+                    <div>
+                        禁止他人解除静音
+                        <span class="unstable-tip">⚠️ 不稳定：无法绝对阻止参会者自行开麦</span>
+                    </div>
+                </label>
+            </div>
+            
+            <div class="options-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optSkipPrejoin">
+                    <div>
+                        跳过会前设备检查
+                        <span class="unstable-tip">⚠️ 不稳定：部分客户端可能依然会弹出</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="options-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optDisableInvite">
+                    <div>
+                        隐藏邀请按钮
+                        <span class="unstable-tip">⚠️ 不彻底：防不住直接复制浏览器网址</span>
+                    </div>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optDisableAudioLevels">
+                    <div>
+                        关闭音频电平指示
+                        <span class="unstable-tip">⚠️ 不稳定：部分环境会被忽略</span>
+                    </div>
+                </label>
+            </div>
+
+            <div>
+                <label class="checkbox-label" style="color: #0056b3;">
+                    <input type="checkbox" id="optLocalLib">
+                    <div>
+                        <strong>强制使用本地库 (断网可用)</strong>
+                        <span class="local-tip" style="color: #0056b3;">💡 默认联网使用云端库。若想断网使用，请把 jsrsasign 和 qrcode 两个 js 文件下载到本文件夹，并勾选此项。</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <button class="gen-btn" id="genBtn" onclick="generateLink()">🚀 一键生成双链接</button>
+
+        <div class="result-box" id="resultBox">
+            <div class="link-item host">
+                <div class="link-title">👑 主持人专属链接 (带门票)</div>
+                <span class="link-tip">仅用于你自己进入，必须先点此链接开门。</span>
+                <textarea id="outputHostLink" readonly></textarea>
+                <button class="copy-btn btn-copy-host" onclick="copyLink('outputHostLink')">📋 复制主持人链接</button>
+            </div>
+
+            <div class="link-item guest">
+                <div class="link-title">👥 参会者邀请链接</div>
+                <span class="link-tip" id="guestTip">发给听众的短链接。</span>
+                <textarea id="outputGuestLink" readonly></textarea>
+                <button class="copy-btn btn-copy-guest" onclick="copyLink('outputGuestLink')">📋 复制参会者链接</button>
+                
+                <div id="qr-wrapper" style="display:none; margin-top:10px;">
+                    <div id="qrcode-container"></div>
+                    <span style="font-size:12px; color:#888; text-align:center; display:block; margin-top:5px;">↑ 手机扫码直接入会 ↑</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-box" id="historyBox" style="display:none;">
+            <div class="history-header">
+                <div class="history-title">🕒 最近生成记录 (仅保存在本机)</div>
+                <button class="clear-btn" onclick="clearHistory()">🗑️ 清除记录</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <div id="toast">提示</div>
+
+    <script>
+        // ==========================================
+        // 👇 请在这里填入你固定的信息（只需填一次） 👇
+        // ==========================================
+        
+        const MY_APP_ID = "YOUR_JITS_APP_ID"; 
+        const MY_KID = "YOUR_KEY_ID";    
+        const MY_PRIVATE_KEY = `YOUR_PRIVATE_KEY_CONTENT`; 
+
+        // ==========================================
+        // 👆 上面填完就可以不用管了 👆
+        // ==========================================
+
+        let qrcodeObj = null;
+        let isLibrariesLoaded = false;
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = () => resolve();
+                script.onerror = () => reject(new Error(`无法加载: ${src}`));
+                document.head.appendChild(script);
+            });
+        }
+
+        async function ensureLibraries() {
+            if (isLibrariesLoaded && window.KJUR && window.QRCode) return;
+
+            const useLocal = document.getElementById('optLocalLib').checked;
+            const btn = document.getElementById('genBtn');
+            
+            const jsrsasignSrc = useLocal ? './jsrsasign-all-min.js' : 'https://cdnjs.cloudflare.com/ajax/libs/jsrsasign/10.5.25/jsrsasign-all-min.js';
+            const qrcodeSrc = useLocal ? './qrcode.min.js' : 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+
+            btn.disabled = true;
+            btn.innerText = "⏳ 正在加载所需库...";
+
+            try {
+                if (!window.KJUR) await loadScript(jsrsasignSrc);
+                if (!window.QRCode) await loadScript(qrcodeSrc);
+                isLibrariesLoaded = true;
+            } catch (error) {
+                btn.disabled = false;
+                btn.innerText = "🚀 一键生成双链接";
+                if (useLocal) {
+                    showToast("❌ 找不到本地文件，请确保两个 js 文件与本网页在同一文件夹！", false);
+                } else {
+                    showToast("❌ 云端库加载失败，请检查网络！", false);
+                }
+                throw error;
+            }
+
+            btn.disabled = false;
+            btn.innerText = "🚀 一键生成双链接";
+        }
+
+        function generateRandomRoom() {
+            let uuid = crypto.randomUUID ? crypto.randomUUID() : 'xxxx-xxxx-4xxx-yxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+            document.getElementById('roomName').value = uuid;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateRandomRoom();
+            renderHistory();
+        });
+
+        async function generateLink() {
+            const room = document.getElementById('roomName').value.trim();
+            const userName = document.getElementById('userName').value.trim();
+            const hours = parseFloat(document.getElementById('durationInput').value);
+            
+            // 收集所有勾选状态
+            const opts = {
+                mute: document.getElementById('optMute').checked,
+                qr: document.getElementById('optQRCode').checked,
+                disableRemoteMute: document.getElementById('optDisableRemoteMute').checked,
+                skipPrejoin: document.getElementById('optSkipPrejoin').checked,
+                disableInvite: document.getElementById('optDisableInvite').checked,
+                disableAudioLevels: document.getElementById('optDisableAudioLevels').checked
+            };
+
+            if (!room || !userName) return showToast("请填写房间名和你的名字！", false);
+            if (isNaN(hours) || hours <= 0) return showToast("请填写大于 0 的有效小时数！", false);
+            
+            if (MY_APP_ID.includes("在这里") || MY_PRIVATE_KEY.includes("在这里")) {
+                return showToast("请先用文本编辑器配置代码底部的私钥信息！", false);
+            }
+
+            try {
+                await ensureLibraries();
+            } catch (e) {
+                return; 
+            }
+
+            try {
+                const header = { alg: "RS256", kid: MY_KID, typ: "JWT" };
+                const now = Math.floor(Date.now() / 1000);
+                const exp = now + (hours * 60 * 60); 
+
+                const payload = {
+                    aud: "jitsi",
+                    iss: "chat",
+                    sub: MY_APP_ID,
+                    room: room,
+                    nbf: now,
+                    exp: exp,
+                    context: {
+                        user: { name: userName, moderator: true },
+                        features: { livestreaming: false, "outbound-call": false, transcription: false, recording: false }
+                    }
+                };
+
+                const formattedKey = MY_PRIVATE_KEY.trim();
+                const jwt = KJUR.jws.JWS.sign("RS256", JSON.stringify(header), JSON.stringify(payload), formattedKey);
+                
+                // 收集所有需要放在 # 后面的 config 参数
+                let hashParams = [];
+                if (opts.mute) {
+                    hashParams.push("config.startAudioMuted=10");
+                    hashParams.push("config.startVideoMuted=10");
+                }
+                if (opts.disableRemoteMute) {
+                    hashParams.push("config.disableRemoteMute=true");
+                }
+                if (opts.skipPrejoin) {
+                    hashParams.push("config.prejoinConfig.enabled=false");
+                }
+                if (opts.disableInvite) {
+                    hashParams.push("config.disableInviteFunctions=true");
+                }
+                if (opts.disableAudioLevels) {
+                    hashParams.push("config.disableAudioLevels=true");
+                }
+                
+                let hashString = "";
+                if (hashParams.length > 0) {
+                    hashString = "#" + hashParams.join("&");
+                }
+
+                const hostLink = `https://8x8.vc/${MY_APP_ID}/${room}?jwt=${jwt}${hashString}`;
+                const guestLink = `https://8x8.vc/${MY_APP_ID}/${room}${hashString}`;
+                
+                document.getElementById('outputHostLink').value = hostLink;
+                document.getElementById('outputGuestLink').value = guestLink;
+                document.getElementById('resultBox').style.display = 'block';
+
+                // 更新文字提示
+                const guestTip = document.getElementById('guestTip');
+                let tips = [];
+                if (opts.mute) tips.push("默认静音");
+                if (opts.disableRemoteMute) tips.push("锁定静音(不稳)");
+                if (opts.skipPrejoin) tips.push("跳过检查(不稳)");
+                if (opts.disableInvite) tips.push("隐藏邀请(不彻底)");
+                
+                guestTip.innerText = tips.length > 0 ? `发给听众的短链接（包含：${tips.join("、")}）。` : "发给听众的普通短链接。";
+
+                // 处理二维码
+                const qrWrapper = document.getElementById('qr-wrapper');
+                const qrContainer = document.getElementById('qrcode-container');
+                if (opts.qr) {
+                    qrWrapper.style.display = 'block';
+                    qrContainer.innerHTML = "";
+                    qrcodeObj = new QRCode(qrContainer, {
+                        text: guestLink, width: 140, height: 140,
+                        colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.M
+                    });
+                } else {
+                    qrWrapper.style.display = 'none';
+                    qrContainer.innerHTML = "";
+                }
+
+                saveToHistory(room, userName, hours, hostLink, guestLink, opts);
+                showToast("✅ 链接生成成功！", true);
+
+            } catch (error) {
+                showToast("生成失败，请检查私钥格式！", false);
+                console.error(error);
+            }
+        }
+
+        // 历史记录相关
+        function saveToHistory(room, name, hours, hostLink, guestLink, opts) {
+            let history = JSON.parse(localStorage.getItem('jitsiHistory') || '[]');
+            history = history.filter(item => item.room !== room);
+            history.unshift({ room, name, hours, hostLink, guestLink, opts, time: new Date().toLocaleString() });
+            history = history.slice(0, 5);
+            localStorage.setItem('jitsiHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('jitsiHistory') || '[]');
+            const box = document.getElementById('historyBox');
+            const list = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                box.style.display = 'none';
+                return;
+            }
+
+            box.style.display = 'block';
+            list.innerHTML = '';
+            
+            history.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                        <strong>${item.room}</strong> <span style="color:#888;font-size:12px;">(${item.time})</span>
+                    </div>
+                    <button class="load-btn" onclick='loadHistory(${JSON.stringify(item)})'>恢复</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function clearHistory() {
+            if (confirm("确定要清除所有历史记录吗？此操作不可恢复。")) {
+                localStorage.removeItem('jitsiHistory');
+                renderHistory();
+                showToast("🗑️ 历史记录已清空", true);
+            }
+        }
+
+        async function loadHistory(item) {
+            document.getElementById('roomName').value = item.room;
+            document.getElementById('userName').value = item.name;
+            document.getElementById('durationInput').value = item.hours;
+            
+            // 恢复勾选状态（兼容旧数据）
+            const opts = item.opts || {};
+            document.getElementById('optMute').checked = opts.mute !== false; 
+            document.getElementById('optQRCode').checked = false; 
+            document.getElementById('optDisableRemoteMute').checked = opts.disableRemoteMute === true;
+            document.getElementById('optSkipPrejoin').checked = opts.skipPrejoin === true;
+            document.getElementById('optDisableInvite').checked = opts.disableInvite === true;
+            document.getElementById('optDisableAudioLevels').checked = opts.disableAudioLevels === true;
+            
+            document.getElementById('outputHostLink').value = item.hostLink;
+            document.getElementById('outputGuestLink').value = item.guestLink;
+            document.getElementById('resultBox').style.display = 'block';
+            
+            let tips = [];
+            if (opts.mute !== false) tips.push("默认静音");
+            if (opts.disableRemoteMute) tips.push("锁定静音(不稳)");
+            if (opts.skipPrejoin) tips.push("跳过检查(不稳)");
+            if (opts.disableInvite) tips.push("隐藏邀请(不彻底)");
+            
+            const guestTip = document.getElementById('guestTip');
+            guestTip.innerText = tips.length > 0 ? `发给听众的短链接（包含：${tips.join("、")}）。` : "发给听众的普通短链接。";
+            
+            document.getElementById('qr-wrapper').style.display = 'none';
+
+            showToast("✅ 已恢复历史记录！", true);
+            window.scrollTo({ top: document.getElementById('resultBox').offsetTop, behavior: 'smooth' });
+        }
+
+        function copyLink(elementId) {
+            const copyText = document.getElementById(elementId);
+            copyText.select();
+            document.execCommand("copy");
+            showToast("📋 已成功复制到剪贴板！", true);
+        }
+
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "show";
+            if(isSuccess) toast.classList.add("success");
+            else toast.classList.add("error");
+            
+            setTimeout(function(){ 
+                toast.className = toast.className.replace("show", ""); 
+                toast.classList.remove("success", "error");
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
