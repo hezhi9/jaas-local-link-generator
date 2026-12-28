@@ -13,13 +13,13 @@ const MY_PRIVATE_KEY = `在这里粘贴你的私钥内容`;
 ```
 
 替换为你在 JaaS的后台「API keys」里的信息https://jaas.8x8.vc
-
+```
 · MY_APP_ID：填写成以 vpaas-magic-cookie- 开头的 AppID（举例：vpaas-magic-cookie-2dd95ef9d6cb4574afe2f23288888888）
 
 · MY_KID：填写成带斜杠/的完整 Key ID（举例：vpaas-magic-cookie-2dd95ef9d6cb4574afe2f23288888888/88b0cb）
 
 · MY_PRIVATE_KEY：下载的私钥文件全文，必须保留 -----BEGIN PRIVATE KEY----- 和 -----END PRIVATE KEY-----（生成的私钥文件保存在本地，然后后缀改成txt格式打开，把所有内容复制黏贴到这个私钥内容里面，注意要保留 -----BEGIN PRIVATE KEY----- 和 -----END PRIVATE KEY-----的内容完整复制过来）
-
+```
 保存后双击 index.html 用浏览器打开。
 
 2. 日常使用
