@@ -54,12 +54,7 @@ const MY_PRIVATE_KEY = `在这里粘贴你的私钥内容`;
 中的 checked 删掉。
 
 4. 离线使用
-下载这两个文件和index.html放同一目录：
-
-1️⃣jsrsasign-all-min.js
-2️⃣qrcode.min.js
-
-然后勾选页面里的 强制使用本地库 (断网可用)。
+下载这两个文件和index.html放在同一目录（1️⃣jsrsasign-all-min.js2️⃣qrcode.min.js），然后勾选页面里的 强制使用本地库 (断网可用)。
 
 ## 4. 注意事项
 
